@@ -5,7 +5,7 @@ const { Client } = pg;
 
 // Define types for MongoDB connection
 interface MongoConnection {
-  students: Collection;
+  students: Collection<Student>;
   client: MongoClient;
 }
 
@@ -38,10 +38,10 @@ async function getMongoConnection(): Promise<MongoConnection> {
 
     const dbName = 'school';
     const db = client.db(dbName);
-    const collection = db.collection('students');
+    const students = db.collection<Student>('students');
 
     return {
-      students: collection,
+      students,
       client,
     };
   } catch (error) {

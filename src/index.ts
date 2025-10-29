@@ -14,20 +14,13 @@ const TASK_FILE = fileURLToPath(new URL('./background-task.js', import.meta.url)
 
 await postgresDB.students.deleteAll();
 
-async function* getAllPagedData(itemsPerPage: number, page = 0): AsyncGenerator<Student[], void, unknown> {
+async function* getAllPagedData(itemsPerPage: number, page = 0): AsyncGenerator<Student[], void> {
   const data = mongoDB.students.find().skip(page).limit(itemsPerPage);
   const items = await data.toArray();
   if (!items.length) return;
 
-  const studentItems = items.map(item => ({
-    name: item.name as string,
-    email: item.email as string,
-    age: item.age as number,
-    registeredAt: item.registeredAt as Date
-  }));
-
-  yield studentItems;
-
+  yield items;
+  
   yield* getAllPagedData(itemsPerPage, page += itemsPerPage);
 }
 
